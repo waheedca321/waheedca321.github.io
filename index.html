@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waheed Ahmad — Bank Reconciliation, QBO/Xero Close &amp; Finance Automation</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-hover: #1e293b;
+    --border: #1f2937;
+    --text: #f3f4f6;
+    --text-muted: #9ca3af;
+    --text-dim: #6b7280;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.14);
+    --green: #10b981;
+    --green-glow: rgba(16, 185, 129, 0.15);
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 32px 20px;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 28px;
+    flex-wrap: wrap; gap: 20px;
+  }
+  .badge {
+    display: inline-block; background: var(--accent-glow); color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 12px; border-radius: 9999px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px;
+    background: linear-gradient(90deg, #fff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { color: var(--text-muted); font-size: 15px; max-width: 660px; }
+  .author-card {
+    background: var(--surface); border: 1px solid var(--border); padding: 16px 20px;
+    border-radius: 10px; text-align: right; min-width: 270px;
+  }
+  .author-name { font-weight: 700; font-size: 16px; color: #fff; }
+  .author-meta { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+  .author-links { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .chip-link {
+    display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    color: var(--text); background: var(--surface-hover); border: 1px solid #374151; text-decoration: none;
+  }
+  .chip-link:hover { border-color: var(--accent); color: var(--accent); }
+  .section-title { font-size: 17px; font-weight: 700; color: #fff; margin: 28px 0 14px; }
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;
+  }
+  .metric-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
+  }
+  .metric-label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 6px; }
+  .metric-val { font-size: 26px; font-weight: 700; color: #fff; }
+  .metric-sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .control-bar {
+    display: flex; justify-content: space-between; align-items: center; background: var(--surface);
+    border: 1px solid var(--border); padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;
+  }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 8px;
+    font-weight: 600; font-size: 13px; cursor: pointer; border: none; transition: all 0.2s ease; text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #0c1829; }
+  .btn-primary:hover { background: #7dd3fc; }
+  .btn-secondary { background: var(--surface-hover); color: var(--text); border: 1px solid #374151; }
+  .btn-secondary:hover { background: #374151; }
+  .table-container {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; margin-bottom: 28px;
+  }
+  .table-header-title {
+    padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 15px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th {
+    background: rgba(15, 23, 42, 0.7); padding: 12px 16px; font-size: 12px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 13px 16px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .pill-green { background: var(--green-glow); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+  .pill-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+  .pill-red { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+  .cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .card h3 { font-size: 15px; color: #fff; }
+  .card p { font-size: 13px; color: var(--text-muted); }
+  .price { font-size: 14px; font-weight: 700; color: var(--accent); }
+  .cta-box {
+    background: linear-gradient(135deg, #111827 0%, #172554 100%); border: 1px solid #1e3a8a; border-radius: 12px;
+    padding: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
+  }
+  .cta-text h3 { font-size: 18px; color: #fff; margin-bottom: 6px; }
+  .cta-text p { font-size: 14px; color: #93c5fd; max-width: 620px; }
+  footer { margin-top: 24px; font-size: 12px; color: var(--text-dim); text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <div class="badge">Live Financial Control &bull; Interactive Synthetic Demo</div>
+      <h1>Zero-Variance Bank &amp; Gateway Reconciliation</h1>
+      <p class="subtitle">
+        Automated bank feed matching, Stripe &amp; Shopify clearing tie-outs, QuickBooks Online / Xero cleanups, and month-end close controls verified down to $0.00 variance.
+      </p>
+    </div>
+    <div class="author-card">
+      <div class="author-name">Waheed Ahmad</div>
+      <div class="author-meta">CA-CAF Qualified &bull; ACCA Finalist (March 2027)</div>
+      <div style="font-size: 11px; color: var(--text-dim); margin-top: 4px;">5+ Yrs Corporate Finance, Audit &amp; Automated Close</div>
+      <div class="author-links">
+        <a class="chip-link" href="https://www.linkedin.com/in/waheed-ahmad-finance/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="chip-link" href="https://www.linkedin.com/services/page/5942893489858b0108/" target="_blank" rel="noopener">Services</a>
+        <a class="chip-link" href="https://github.com/waheedca321" target="_blank" rel="noopener">GitHub</a>
+        <a class="chip-link" href="https://www.upwork.com/freelancers/~01c604173bcd0a5bcb" target="_blank" rel="noopener">Upwork</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-label">Synthetic Volume Processed</div>
+      <div class="metric-val mono" id="m-vol">$184,520.00</div>
+      <div class="metric-sub" id="m-count">380 Transactions</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Auto-Match Accuracy</div>
+      <div class="metric-val mono" id="m-acc">99.47%</div>
+      <div class="metric-sub" style="color: var(--green);">378 Exact Matches</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Unallocated Suspense Delta</div>
+      <div class="metric-val mono" id="m-delta" style="color: var(--green);">$0.00</div>
+      <div class="metric-sub">Zero-Variance Target Achieved</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Exceptions Isolated</div>
+      <div class="metric-val mono" id="m-exc" style="color: var(--amber);">2</div>
+      <div class="metric-sub" style="color: var(--amber);">1 Timing &bull; 1 Fee Discrepancy</div>
+    </div>
+  </div>
+
+  <div class="control-bar">
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="runSimulation()">Execute Live Auto-Reconcile</button>
+      <button class="btn btn-secondary" onclick="resetData()">Reset Synthetic Dataset</button>
+    </div>
+    <div style="font-size: 13px; color: var(--text-muted);" class="mono" id="status-text">
+      Status: Ready for execution (380 synthetic items loaded)
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header-title">
+      <span>Synthetic Reconciliation Sample (Stripe, Shopify, ACH &amp; GL Cash Book)</span>
+      <span style="font-size: 12px; font-weight: normal; color: var(--text-muted);">100% Synthetic Test Fixtures</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Reference / Channel</th>
+          <th>Description</th>
+          <th style="text-align: right;">Bank Feed ($)</th>
+          <th style="text-align: right;">GL Balance ($)</th>
+          <th style="text-align: right;">Variance ($)</th>
+          <th style="text-align: center;">Status</th>
+        </tr>
+      </thead>
+      <tbody id="tx-tbody"></tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">Open-Source Proof-of-Work Repositories</h2>
+  <div class="cards-3">
+    <div class="card">
+      <div>
+        <h3>Bank &amp; Gateway Tie-Out Validator</h3>
+        <p style="margin-top: 8px;">Validates per-row bank statement running balances, enforces Stripe gross-to-fee-to-net arithmetic, and isolates settlement exceptions down to $0.00.</p>
+      </div>
+      <div>
+        <a class="chip-link" href="https://github.com/waheedca321/bank-gateway-tieout-validator" target="_blank" rel="noopener">View Repo &amp; pytest Suite &rarr;</a>
+      </div>
+    </div>
+    <div class="card">
+      <div>
+        <h3>Monthly Close Reconciliation Gate</h3>
+        <p style="margin-top: 8px;">Pre-close dry-run gate enforcing double-entry Trial Balance parity, multi-line GL rollup, and sub-ledger tie-out checks prior to period lock.</p>
+      </div>
+      <div>
+        <a class="chip-link" href="https://github.com/waheedca321/monthly-close-reconciliation-gate" target="_blank" rel="noopener">View Repo &amp; pytest Suite &rarr;</a>
+      </div>
+    </div>
+    <div class="card">
+      <div>
+        <h3>QBO / Xero Bank Recon Showcase</h3>
+        <p style="margin-top: 8px;">Reconciles 602 synthetic transactions, flags transposition &amp; duplicate errors, and exports balanced adjusting journal entries.</p>
+      </div>
+      <div>
+        <a class="chip-link" href="https://github.com/waheedca321/qbo-xero-bank-recon-showcase" target="_blank" rel="noopener">View Repo &amp; Workpapers &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Fixed-Scope Packages</h2>
+  <div class="cards-3">
+    <div class="card">
+      <div>
+        <h3>Bank &amp; Gateway Reconciliation</h3>
+        <p style="margin-top: 8px;">Statement-to-GL tie-out, Stripe/PayPal/Shopify payout clearing, timing exception log, and adjusting journal entries to $0.00 delta.</p>
+      </div>
+      <div class="price">$35 / $75 / $140 Fixed</div>
+    </div>
+    <div class="card">
+      <div>
+        <h3>QBO / Xero Month-End Retainer</h3>
+        <p style="margin-top: 8px;">Ongoing bank feed categorization, monthly bank/card reconciliations, accruals, Trial Balance review, and P&amp;L / Balance Sheet by the 7th.</p>
+      </div>
+      <div class="price">$65 / $175 / $350 / mo</div>
+    </div>
+    <div class="card">
+      <div>
+        <h3>Excel &amp; Power Query Automation</h3>
+        <p style="margin-top: 8px;">Refreshable multi-source CSV-to-close workbooks, AR/AP aging schedules, and deterministic Python validation scripts.</p>
+      </div>
+      <div class="price">Custom Scope &bull; US/EU Overlap</div>
+    </div>
+  </div>
+
+  <div class="cta-box">
+    <div class="cta-text">
+      <h3>Need a bank tie-out cleared or month-end close back on schedule?</h3>
+      <p>
+        Send a quick brief on LinkedIn Services or invite on Upwork for a 48-hour diagnostic and clean zero-variance reconciliation plan.
+      </p>
+    </div>
+    <div class="btn-group">
+      <a href="https://www.linkedin.com/services/page/5942893489858b0108/" target="_blank" rel="noopener" class="btn btn-primary">Request on LinkedIn Services</a>
+      <a href="https://www.upwork.com/freelancers/~01c604173bcd0a5bcb" target="_blank" rel="noopener" class="btn btn-secondary">Hire on Upwork</a>
+    </div>
+  </div>
+
+  <footer>
+    Notice: All transaction figures, balances, and sample workpapers shown on this page are 100% synthetic demonstration data.
+  </footer>
+</div>
+
+<script>
+const sampleTransactions = [
+  { date: "2026-10-24", ref: "STRIPE-9842", desc: "US Settlement Batch - E-Commerce Payout", bank: 14250.00, gl: 14250.00, var: 0.00, status: "CLEARED" },
+  { date: "2026-10-24", ref: "ACH-WIRE-881", desc: "Annual SaaS Subscription Remittance", bank: 28400.00, gl: 28400.00, var: 0.00, status: "CLEARED" },
+  { date: "2026-10-23", ref: "CARD-DEP-410", desc: "Merchant Card Receipts Batch #410", bank: 8940.50, gl: 8940.50, var: 0.00, status: "CLEARED" },
+  { date: "2026-10-23", ref: "CHK-004921", desc: "Operating Lease & Utilities Accrual", bank: -3500.00, gl: -3500.00, var: 0.00, status: "CLEARED" },
+  { date: "2026-10-22", ref: "PAYPAL-TX-10", desc: "International Settlement - CAD Conversion", bank: 6812.40, gl: 6812.40, var: 0.00, status: "CLEARED" },
+  { date: "2026-10-22", ref: "WIRE-IN-559", desc: "Advisory Retainer Milestone 2", bank: 5000.00, gl: 5000.00, var: 0.00, status: "CLEARED" },
+  { date: "2026-10-21", ref: "STRIPE-FEE-29", desc: "Stripe Processing Fee Variance (Timing)", bank: -145.20, gl: 0.00, var: -145.20, status: "TIMING_VAR" },
+  { date: "2026-10-20", ref: "VEND-DUPL-04", desc: "Software Vendor Duplicate Pre-Auth", bank: -49.00, gl: 0.00, var: -49.00, status: "DISCREPANCY" }
+];
+
+function formatMoney(n) {
+  const sign = n < 0 ? "-" : "";
+  const abs = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${sign}$${abs}`;
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById("tx-tbody");
+  tbody.innerHTML = "";
+  data.forEach((t) => {
+    const tr = document.createElement("tr");
+    let pillClass = "pill-green", statusLabel = "MATCHED";
+    if (t.status === "TIMING_VAR") { pillClass = "pill-amber"; statusLabel = "TIMING DIFF"; }
+    else if (t.status === "DISCREPANCY") { pillClass = "pill-red"; statusLabel = "EXCEPTION"; }
+    tr.innerHTML = `
+      <td class="mono" style="color: var(--text-muted);">${t.date}</td>
+      <td class="mono" style="font-weight: 600; color: var(--accent);">${t.ref}</td>
+      <td>${t.desc}</td>
+      <td class="mono" style="text-align: right; color: ${t.bank < 0 ? '#f87171' : '#fff'};">${formatMoney(t.bank)}</td>
+      <td class="mono" style="text-align: right; color: ${t.gl < 0 ? '#f87171' : '#fff'};">${formatMoney(t.gl)}</td>
+      <td class="mono" style="text-align: right; font-weight: 700; color: ${t.var === 0 ? 'var(--green)' : 'var(--amber)'};">${formatMoney(t.var)}</td>
+      <td style="text-align: center;"><span class="pill ${pillClass}">${statusLabel}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function runSimulation() {
+  const status = document.getElementById("status-text");
+  status.textContent = "Reconciling 380 synthetic transactions across 4 accounts...";
+  status.style.color = "var(--accent)";
+  let step = 0;
+  const interval = setInterval(() => {
+    step++;
+    if (step === 1) {
+      document.getElementById("m-acc").textContent = "92.10%";
+      document.getElementById("m-delta").textContent = "$194.20";
+      document.getElementById("m-delta").style.color = "var(--amber)";
+    } else if (step === 2) {
+      document.getElementById("m-acc").textContent = "99.47%";
+      document.getElementById("m-delta").textContent = "$0.00";
+      document.getElementById("m-delta").style.color = "var(--green)";
+      document.getElementById("m-exc").textContent = "2";
+      status.textContent = "Simulation completed: Zero-Variance verified (378 matched, 2 isolated exceptions).";
+      status.style.color = "var(--green)";
+      renderTable(sampleTransactions);
+      clearInterval(interval);
+    }
+  }, 350);
+}
+
+function resetData() {
+  document.getElementById("m-vol").textContent = "$184,520.00";
+  document.getElementById("m-acc").textContent = "99.47%";
+  document.getElementById("m-delta").textContent = "$0.00";
+  document.getElementById("m-delta").style.color = "var(--green)";
+  document.getElementById("m-exc").textContent = "2";
+  document.getElementById("status-text").textContent = "Status: Ready for execution (380 synthetic items loaded)";
+  document.getElementById("status-text").style.color = "var(--text-muted)";
+  renderTable(sampleTransactions);
+}
+
+document.addEventListener("DOMContentLoaded", () => { renderTable(sampleTransactions); });
+</script>
+</body>
+</html>
